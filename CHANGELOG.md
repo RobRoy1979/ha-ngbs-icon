@@ -5,7 +5,7 @@ All notable changes to this project are documented here. The format follows
 [Semantic Versioning](https://semver.org/). The protocol library `pyngbsicon` is
 versioned separately (tags `lib-v*`).
 
-## [Unreleased]
+## [1.1.1] - 2026-12-07
 
 ### Changed
 - Climate entities provide the temperature properties Home Assistant 2026.12 renamed
