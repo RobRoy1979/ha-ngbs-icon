@@ -32,7 +32,7 @@ controllers with iCON 100/200 room thermostats) in Home Assistant.
 | Device | Notes |
 |---|---|
 | iCON-1, iCON-2 master controllers | Firmware 1079 (January 2023) or newer recommended; older firmware works when you enter the system ID (SYSID). |
-| Slave controllers (up to 7 per master) | Their relays and mixing valve appear on their own devices. *Not yet tested on real hardware.* |
+| Slave controllers (up to 7 per master) | Their relays, mixing valve and water temperature appear on their own devices. *Not yet tested on real hardware.* |
 | iCON 100 / 200 room thermostats | Up to 8 per controller. |
 
 The controller must be reachable from Home Assistant on **TCP port 7992**.
@@ -129,7 +129,7 @@ Entities marked *off* are disabled by default; enable them on the device page.
 | System mode | select | Heating / cooling for the whole system. Only when a thermostat is the H/C master; when heating/cooling is switched by an input or centrally, it is a read-only sensor instead. |
 | Eco mode | switch | System ECO; the thermostats follow according to their settings. |
 | Switched output | switch | Only when a relay is configured as the switched ("TAP") output. |
-| Water temperature | sensor | Supply water. |
+| Water temperature | sensor | Supply water of the master. Each slave controller has its own sensor on its device. |
 | Outdoor temperature | sensor | Only when an outdoor sensor is connected. |
 | Mixing valve | sensor | %, per controller. |
 | Pump, Fault signal, Overheat protection, Frost warning | binary sensor | |

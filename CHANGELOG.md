@@ -5,6 +5,13 @@ All notable changes to this project are documented here. The format follows
 [Semantic Versioning](https://semver.org/). The protocol library `pyngbsicon` is
 versioned separately (tags `lib-v*`).
 
+## [Unreleased]
+
+### Added
+- Water temperature sensor for slave controllers: each slave's own water temperature
+  (`CFG.ICON<n>.STATUS.WTEMP`) is now an entity on the slave's device (#10). The
+  master's water temperature stays the system sensor.
+
 ## [1.0.1] - 2026-10-08
 
 ### Changed

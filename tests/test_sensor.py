@@ -8,7 +8,7 @@ from unittest.mock import MagicMock
 
 from homeassistant.const import STATE_UNAVAILABLE, STATE_UNKNOWN, Platform
 from homeassistant.core import HomeAssistant
-from homeassistant.helpers import entity_registry as er
+from homeassistant.helpers import device_registry as dr, entity_registry as er
 import pytest
 from pytest_homeassistant_custom_component.common import (
     MockConfigEntry,
@@ -16,7 +16,9 @@ from pytest_homeassistant_custom_component.common import (
 )
 from syrupy.assertion import SnapshotAssertion
 
-from .conftest import add_slave, make_state, setup_integration
+from custom_components.ngbs_icon.const import DOMAIN
+
+from .conftest import SYSID, add_slave, make_state, setup_integration
 
 
 @pytest.fixture
@@ -107,6 +109,73 @@ async def test_slave_controller(
     await hass.async_block_till_done()
     valve = hass.states.get("sensor.home_2_mixing_valve")
     assert valve is not None and valve.state == STATE_UNAVAILABLE
+
+
+def _slave_water(value: float) -> Any:
+    def mutate(raw: dict[str, Any]) -> None:
+        add_slave(raw)
+        raw["CFG"]["ICON2"]["STATUS"]["WTEMP"] = value
+
+    return mutate
+
+
+async def test_slave_water_temperature(
+    hass: HomeAssistant,
+    config_entry: MockConfigEntry,
+    mock_client: MagicMock,
+    entity_registry: er.EntityRegistry,
+    device_registry: dr.DeviceRegistry,
+) -> None:
+    """A slave's own water sensor is an entity of the slave device only."""
+    mock_client.return_value.get_state.return_value = make_state(_slave_water(31.5))
+    await setup_integration(hass, config_entry)
+
+    slave = hass.states.get("sensor.home_2_water_temperature")
+    assert slave is not None and slave.state == "31.5"
+    assert slave.attributes["device_class"] == "temperature"
+    assert slave.attributes["unit_of_measurement"] == "°C"
+    assert slave.attributes["state_class"] == "measurement"
+    entry = entity_registry.async_get("sensor.home_2_water_temperature")
+    assert entry is not None
+    assert entry.unique_id == f"{SYSID}_controller_2_water_temperature"
+    assert not entry.disabled
+    device = device_registry.async_get_device_by_identifier(
+        (DOMAIN, f"{SYSID}-controller-2"), config_entry.entry_id
+    )
+    assert device is not None and entry.device_id == device.id
+
+    # The master keeps only the system sensor; the two are independent.
+    master = hass.states.get("sensor.home_water_temperature")
+    assert master is not None and master.state == "26.0"
+    assert (
+        entity_registry.async_get_entity_id(
+            "sensor", DOMAIN, f"{SYSID}_controller_1_water_temperature"
+        )
+        is None
+    )
+    assert (
+        entity_registry.async_get_entity_id(
+            "sensor", DOMAIN, f"{SYSID}_water_temperature"
+        )
+        == "sensor.home_water_temperature"
+    )
+
+    mock_client.return_value.get_state.return_value = make_state(_slave_water(33))
+    await config_entry.runtime_data.async_refresh()
+    await hass.async_block_till_done()
+    slave = hass.states.get("sensor.home_2_water_temperature")
+    assert slave is not None and slave.state == "33.0"
+
+
+async def test_slave_without_water_temperature(
+    hass: HomeAssistant, config_entry: MockConfigEntry, mock_client: MagicMock
+) -> None:
+    """A slave that reports no usable value (222) gets no water sensor."""
+    mock_client.return_value.get_state.return_value = make_state(_slave_water(222))
+    await setup_integration(hass, config_entry)
+    assert hass.states.get("sensor.home_2_mixing_valve") is not None
+    assert hass.states.get("sensor.home_2_water_temperature") is None
+    assert hass.states.get("sensor.home_water_temperature") is not None
 
 
 async def test_offline_thermostat(

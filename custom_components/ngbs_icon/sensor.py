@@ -31,6 +31,7 @@ from .entity import (
     IconSystemEntity,
     IconThermostatEntity,
     async_add_dynamic_entities,
+    master_address,
     thermostat_candidates,
 )
 
@@ -52,6 +53,8 @@ class IconControllerSensorDescription(SensorEntityDescription):
     """A sensor of one controller."""
 
     value_fn: Callable[[pyngbsicon.IconController], StateType]
+    # The master's value already is a system sensor, so it is not repeated there.
+    slave_only: bool = False
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -137,6 +140,15 @@ CONTROLLER_SENSORS: tuple[IconControllerSensorDescription, ...] = (
         value_fn=lambda controller: controller.mixing_valve,
     ),
     IconControllerSensorDescription(
+        key="water_temperature",
+        translation_key="water_temperature",
+        device_class=SensorDeviceClass.TEMPERATURE,
+        native_unit_of_measurement=UnitOfTemperature.CELSIUS,
+        state_class=SensorStateClass.MEASUREMENT,
+        value_fn=lambda controller: controller.water_temp,
+        slave_only=True,
+    ),
+    IconControllerSensorDescription(
         key="supply_voltage",
         translation_key="supply_voltage",
         device_class=SensorDeviceClass.VOLTAGE,
@@ -207,8 +219,11 @@ def _candidates(coordinator: IconCoordinator) -> EntityCandidates:
                 f"{sysid}_{description.key}",
                 partial(IconSystemSensor, coordinator, description),
             )
+    master = master_address(system)
     for address, controller in system.controllers.items():
         for controller_description in CONTROLLER_SENSORS:
+            if controller_description.slave_only and address == master:
+                continue
             if controller_description.value_fn(controller) is not None:
                 yield (
                     f"{sysid}_controller_{address}_{controller_description.key}",
