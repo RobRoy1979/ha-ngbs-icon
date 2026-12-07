@@ -5,12 +5,17 @@ All notable changes to this project are documented here. The format follows
 [Semantic Versioning](https://semver.org/). The protocol library `pyngbsicon` is
 versioned separately (tags `lib-v*`).
 
-## [Unreleased]
+## [1.1.0] - 2026-12-07
 
 ### Added
 - Water temperature sensor for slave controllers: each slave's own water temperature
   (`CFG.ICON<n>.STATUS.WTEMP`) is now an entity on the slave's device (#10). The
   master's water temperature stays the system sensor.
+
+### Fixed
+- A "thermostat does not communicate" repair the user ignored no longer comes back as
+  a new issue after every restart or reload, and thermostats whose device is disabled
+  no longer raise it (#8, #9).
 
 ## [1.0.1] - 2026-10-08
 
