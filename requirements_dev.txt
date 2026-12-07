@@ -1,8 +1,11 @@
-# Test and lint toolchain. pytest-homeassistant-custom-component pins the Home Assistant
-# core version it was built against (0.13.375 == Home Assistant 2026.10.4) together with
-# pytest, pytest-asyncio, syrupy, freezegun, pytest-timeout and friends.
-pytest-homeassistant-custom-component==0.13.375
-ruff==0.17.3
+# Test and lint toolchain. pytest-homeassistant is Home Assistant's own test package
+# (it replaced pytest-homeassistant-custom-component in 2026.11); its version is the
+# Home Assistant core version it installs, together with pytest, pytest-asyncio,
+# syrupy, freezegun and pytest-socket. Upgrade it together with Home Assistant.
+pytest-homeassistant==2026.12.0
+pytest-cov==7.1.0
+pytest-timeout==2.4.0
+ruff==0.17.6
 mypy==2.4.1
 pre-commit==4.7.0
 -e ./lib/pyngbsicon

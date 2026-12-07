@@ -85,7 +85,8 @@ pythonpath = [".", "lib/pyngbsicon/src", "lib/pyngbsicon/tests"]
 asyncio_mode = "auto"
 asyncio_default_fixture_loop_scope = "function"
 norecursedirs = [".git", "config", "fixtures"]
-addopts = "-q -p no:cacheprovider --timeout=30 --strict-markers --import-mode=importlib"
+# respx's own pytest plugin is disabled so Home Assistant installs its httpx alias first.
+addopts = "-p no:respx -q -p no:cacheprovider --timeout=30 --strict-markers --import-mode=importlib"
 filterwarnings = ["error::DeprecationWarning:custom_components.*"]
 
 [tool.coverage.run]

@@ -29,12 +29,13 @@ from homeassistant.const import (
 )
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
-from homeassistant.helpers import entity_registry as er, issue_registry as ir
-import pytest
-from pytest_homeassistant_custom_component.common import (
-    MockConfigEntry,
-    snapshot_platform,
+from homeassistant.helpers import (
+    entity_platform,
+    entity_registry as er,
+    issue_registry as ir,
 )
+import pytest
+from pytest_homeassistant.common import MockConfigEntry, snapshot_platform
 from syrupy.assertion import SnapshotAssertion
 
 from custom_components.ngbs_icon.const import DOMAIN
@@ -82,6 +83,23 @@ async def test_master_and_ranges(
     assert kitchen is not None
     assert kitchen.attributes[ATTR_HVAC_MODES] == [HVACMode.COOL]
     assert hass.states.get("climate.kids_room") is None  # not configured
+
+
+@pytest.mark.usefixtures("mock_client")
+async def test_names_before_native_temperatures(
+    hass: HomeAssistant, config_entry: MockConfigEntry
+) -> None:
+    """Home Assistant before 2026.12 reads the names without ``native_``."""
+    await setup_integration(hass, config_entry)
+    (platform,) = entity_platform.async_get_platforms(hass, DOMAIN)
+    living = platform.entities[LIVING]
+    state = hass.states.get(LIVING)
+    assert state is not None
+    assert living.current_temperature == state.attributes["current_temperature"]
+    assert living.current_temperature == living.native_current_temperature
+    assert living.target_temperature == state.attributes[ATTR_TEMPERATURE]
+    assert living.target_temperature == living.native_target_temperature
+    assert living._attr_temperature_unit == "°C"
 
 
 async def test_states_follow_the_controller(

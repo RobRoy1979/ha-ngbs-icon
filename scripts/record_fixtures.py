@@ -177,7 +177,7 @@ def main() -> int:
             raise SystemExit(
                 f"{name}: anonymisation left identifiers behind: {findings}"
             )
-        (FIXTURES / f"{name}.json").write_text(clean, encoding="utf-8")
+        (FIXTURES / f"{name}.json").write_text(clean + "\n", encoding="utf-8")
         print(f"{(FIXTURES / name).relative_to(REPO_ROOT)}.json  ({len(clean)} bytes)")
     return 0
 

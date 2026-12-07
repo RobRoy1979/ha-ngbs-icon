@@ -5,6 +5,18 @@ All notable changes to this project are documented here. The format follows
 [Semantic Versioning](https://semver.org/). The protocol library `pyngbsicon` is
 versioned separately (tags `lib-v*`).
 
+## [Unreleased]
+
+### Changed
+- Climate entities provide the temperature properties Home Assistant 2026.12 renamed
+  (`native_current_temperature`, `native_target_temperature`,
+  `native_temperature_unit`), so Home Assistant 2026.12 logs no deprecation warning.
+  The old names stay for Home Assistant 2026.9 to 2026.11. Behaviour is unchanged.
+- The development toolchain and the development Home Assistant run on Home Assistant
+  2026.12.0, with Home Assistant's own test package `pytest-homeassistant` in place
+  of the discontinued `pytest-homeassistant-custom-component`. Home Assistant 2026.9
+  remains supported.
+
 ## [1.1.0] - 2026-12-07
 
 ### Added

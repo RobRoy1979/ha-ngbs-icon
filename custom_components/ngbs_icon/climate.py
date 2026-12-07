@@ -69,7 +69,10 @@ class IconClimate(IconThermostatEntity, ClimateEntity):
 
     _attr_name = None
     _attr_translation_key = "thermostat"
-    _attr_temperature_unit = UnitOfTemperature.CELSIUS
+    _attr_native_temperature_unit = UnitOfTemperature.CELSIUS
+    # Home Assistant before 2026.12 reads the names without ``native_``; 2026.12 and
+    # later use the native ones when a class provides both, so this stays silent there.
+    _attr_temperature_unit = UnitOfTemperature.CELSIUS  # type: ignore[misc]
     _attr_precision = PRECISION_TENTHS
     _attr_target_temperature_step = 0.5
     _attr_preset_modes = [PRESET_COMFORT, PRESET_ECO]
@@ -84,9 +87,14 @@ class IconClimate(IconThermostatEntity, ClimateEntity):
         super().__init__(coordinator, thermostat_id, key)
 
     @property
-    def current_temperature(self) -> float | None:
+    def native_current_temperature(self) -> float | None:
         """Measured room temperature."""
         return self.thermostat.temperature
+
+    @property  # type: ignore[misc]
+    def current_temperature(self) -> float | None:
+        """Measured room temperature (Home Assistant before 2026.12)."""
+        return self.native_current_temperature
 
     @property
     def current_humidity(self) -> float | None:
@@ -94,9 +102,14 @@ class IconClimate(IconThermostatEntity, ClimateEntity):
         return self.thermostat.humidity
 
     @property
-    def target_temperature(self) -> float | None:
+    def native_target_temperature(self) -> float | None:
         """The setpoint in effect (heating/cooling, comfort/ECO)."""
         return self.thermostat.active_setpoint
+
+    @property  # type: ignore[misc]
+    def target_temperature(self) -> float | None:
+        """The setpoint in effect (Home Assistant before 2026.12)."""
+        return self.native_target_temperature
 
     @property
     def min_temp(self) -> float:
