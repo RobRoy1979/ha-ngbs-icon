@@ -2,10 +2,10 @@
 # (it replaced pytest-homeassistant-custom-component in 2026.11); its version is the
 # Home Assistant core version it installs, together with pytest, pytest-asyncio,
 # syrupy, freezegun and pytest-socket. Upgrade it together with Home Assistant.
-pytest-homeassistant==2026.12.0
+pytest-homeassistant==2026.12.2
 pytest-cov==7.1.0
 pytest-timeout==2.4.0
-ruff==0.17.6
-mypy==2.4.1
+ruff==0.17.8
+mypy==2.5.0
 pre-commit==4.7.0
 -e ./lib/pyngbsicon
